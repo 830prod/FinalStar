@@ -56,7 +56,7 @@ function whileVisible(el, draw) {
 
 const clamp = n => Math.max(0, Math.min(1, n));
 
-// 0 as a company enters the screen, 1 once it fills it
+// 0 as a scene enters the screen, 1 once it fills it
 const progress = id => calm ? 1 :
   clamp((innerHeight - $(id).getBoundingClientRect().top) / innerHeight * 1.05 - .05);
 
@@ -78,12 +78,53 @@ const progress = id => calm ? 1 :
   skySize.observe(canvas);
 }
 
-/* ---------- NintenTunes: sound waves, one behind another ---------- */
+/* ---------- We start: a lens opens on the star ---------- */
+const lens = (() => {
+  const R = 172, N = 9;
+  $('ticks').innerHTML = Array.from({ length: 72 }, (_, i) =>
+    `<line y1="-217" y2="${i % 6 ? -210 : -201}" transform="rotate(${i * 5})"/>`).join('');
+  const f = q => q.map(n => n.toFixed(1)).join(' ');
+  return p => {
+    const r = 8 + p * 112, spin = (1 - p) * 1.5;
+    const pts = Array.from({ length: N }, (_, i) => {
+      const a = spin + i / N * Math.PI * 2;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    });
+    // Where each blade edge, carried on past its corner, meets the ring
+    const ends = pts.map((a, i) => {
+      const b = pts[(i + 1) % N], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len, m = a[0] * dx + a[1] * dy;
+      const k = -m + Math.sqrt(m * m + R * R - r * r);
+      return [a[0] + dx * k, a[1] + dy * k];
+    });
+    $('blades').innerHTML = pts.map((_, i) => {
+      const n = (i + 1) % N, a = Math.atan2(ends[i][1], ends[i][0]);
+      const g = Math.round(40 + 34 * Math.cos(a + 2.2)); // lit from the top left
+      return `<path d="M${f(pts[n])}L${f(ends[i])}A${R} ${R} 0 0 1 ${f(ends[n])}Z" fill="rgb(${g} ${g} ${g - 1})" stroke="#000" stroke-width="1.5"/>`;
+    }).join('');
+  };
+})();
+
+/* ---------- We own: brands in orbit around the star ---------- */
+const orbits = (() => {
+  const svg = $('orbits'), rings = [[150, 40, 7], [235, 200, 10], [325, 310, 6], [420, 250, 13]];
+  svg.innerHTML = '<use href="#star" x="-55" y="-62" width="110" height="121" fill="#F5F3EE"/>'
+    + rings.map(([r, , size], i) => `<g><circle r="${r}" fill="none" stroke="#8A8883" stroke-width="1.2"
+      stroke-dasharray="${2 * Math.PI * r}" opacity="${1 - i * .17}"/><circle cx="${r}" r="${size}" fill="#F5F3EE"/></g>`).join('');
+  const groups = [...svg.querySelectorAll('g')];
+  return p => groups.forEach((g, i) => {
+    const [r, angle] = rings[i], round = 2 * Math.PI * r;
+    g.setAttribute('transform', `rotate(${angle - (1 - p) * (260 - i * 45)})`);
+    g.firstChild.setAttribute('stroke-dashoffset', round * (p - 1)); // the line draws itself in behind the dot
+  });
+})();
+
+/* ---------- We run: a landscape of moving lines ---------- */
 {
   const canvas = $('waves'), LINES = 30;
   let view = fit(canvas);
   const draw = t => {
-    const { ctx, w, h } = view, p = progress('nintentunes'), s = t / 1600;
+    const { ctx, w, h } = view, p = progress('run'), s = t / 1600;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
     const step = Math.max(4, w / 220);
@@ -111,78 +152,13 @@ const progress = id => calm ? 1 :
   if (!calm) whileVisible(canvas, draw);
 }
 
-/* ---------- 830 Productions: the lens opens ---------- */
-const lens = (() => {
-  const R = 172, N = 9;
-  $('ticks').innerHTML = Array.from({ length: 72 }, (_, i) =>
-    `<line y1="-217" y2="${i % 6 ? -210 : -201}" transform="rotate(${i * 5})"/>`).join('');
-  const f = q => q.map(n => n.toFixed(1)).join(' ');
-  return p => {
-    const r = 8 + p * 112, spin = (1 - p) * 1.5;
-    const pts = Array.from({ length: N }, (_, i) => {
-      const a = spin + i / N * Math.PI * 2;
-      return [Math.cos(a) * r, Math.sin(a) * r];
-    });
-    // Where each blade edge, carried on past its corner, meets the ring
-    const ends = pts.map((a, i) => {
-      const b = pts[(i + 1) % N], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len, m = a[0] * dx + a[1] * dy;
-      const k = -m + Math.sqrt(m * m + R * R - r * r);
-      return [a[0] + dx * k, a[1] + dy * k];
-    });
-    $('blades').innerHTML = pts.map((_, i) => {
-      const n = (i + 1) % N, a = Math.atan2(ends[i][1], ends[i][0]);
-      const g = Math.round(40 + 34 * Math.cos(a + 2.2)); // lit from the top left
-      return `<path d="M${f(pts[n])}L${f(ends[i])}A${R} ${R} 0 0 1 ${f(ends[n])}Z" fill="rgb(${g} ${g} ${g - 1})" stroke="#000" stroke-width="1.5"/>`;
-    }).join('');
-  };
-})();
-
-/* ---------- Bombastic Whips: the whip unrolls and cracks ---------- */
-const whip = (() => {
-  const svg = $('whip');
-  const add = (d, color, width) => {
-    const e = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    e.setAttribute('d', d);
-    e.setAttribute('stroke', color);
-    e.setAttribute('stroke-width', width);
-    svg.append(e);
-    return e;
-  };
-  const guide = add('M905 760C850 560 960 330 760 270C560 215 470 420 610 480C760 540 800 210 560 130C400 80 250 120 120 230', 'none', 0);
-  const total = guide.getTotalLength(), steps = 100;
-  const at = k => { const q = guide.getPointAtLength(total * k); return [q.x, q.y]; };
-  const pieces = Array.from({ length: steps }, (_, i) => {
-    const a = at(i / steps), b = at((i + 1) / steps), grip = i < 14;
-    const w = grip ? 34 : 21 * (1 - i / steps) + 3;
-    const k = w / Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const nx = -(b[1] - a[1]) * k, ny = (b[0] - a[0]) * k;
-    const side = (p, m) => `${p[0] + nx * m} ${p[1] + ny * m}`;
-    const set = [
-      add(`M${a}L${b}`, '#4A4947', w),
-      add(`M${side(a, .2)}L${side(b, .2)}`, grip ? '#C9C7C1' : '#F5F3EE', w * (grip ? .14 : .34))
-    ];
-    if (!grip && i < 82) set.push(add(`M${side(a, .42)}L${side(b, -.42)}`, '#000', 2.2));
-    return set;
-  });
-  const tip = at(1);
-  const burst = add(Array.from({ length: 13 }, (_, i) => {
-    const a = i / 13 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), far = i % 2 ? 58 : 96;
-    return `M${tip[0] + c * 26} ${tip[1] + s * 26}L${tip[0] + c * far} ${tip[1] + s * far}`;
-  }).join(''), '#F5F3EE', 3);
-  return p => {
-    pieces.forEach((set, i) => set.forEach(e => { e.style.opacity = i <= p * 1.12 * steps ? 1 : 0; }));
-    burst.style.opacity = p > .92 ? 1 : 0;
-  };
-})();
-
-/* ---------- Move the lens and the whip with the scroll ---------- */
+/* ---------- Move the lens and the orbits with the scroll ---------- */
 {
   let queued = false;
   const update = () => {
     queued = false;
-    lens(progress('830-productions'));
-    whip(progress('bombastic-whips'));
+    lens(progress('start'));
+    orbits(progress('own'));
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });

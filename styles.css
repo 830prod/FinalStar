@@ -37,11 +37,8 @@ a{color:inherit}
 .text>p{color:var(--silver)}
 .hero .text p{margin:18px 0 30px;font-size:clamp(19px,1.9vw,27px);max-width:40ch}
 .stack .text{width:100%}
-.text h2{font-size:clamp(48px,9.8vw,190px)}
-.stack .text p{display:flex;align-items:center;justify-content:space-between;margin-top:clamp(18px,2.4vw,34px);padding-top:16px;border-top:1px solid var(--gray);font-size:clamp(17px,1.5vw,21px)}
-.text p span{display:inline-flex;align-items:center;gap:12px;color:var(--white);font-weight:500}
-.text p svg{width:22px;fill:none;stroke:currentColor;stroke-width:6;transition:transform .3s}
-@media(hover:hover){.scene:hover .text p svg{transform:translate(5px,-5px)}}
+.text h2{font-size:clamp(64px,13vw,240px)}
+.stack .text p{margin-top:clamp(18px,2.4vw,34px);padding-top:16px;border-top:1px solid var(--gray);font-size:clamp(17px,1.5vw,21px)}
 
 /* Outlined button that fills from below */
 .button{display:inline-flex;align-items:center;min-height:54px;padding:0 34px;border:1.5px solid var(--white);font-weight:500;text-decoration:none;color:var(--white);background:linear-gradient(var(--white),var(--white)) 0 100%/100% 0 no-repeat;transition:background-size .3s,color .3s}
@@ -58,8 +55,7 @@ a{color:inherit}
 
 .waves{inset:0;width:100%;height:100%}
 .lens{left:68%;top:40%;height:min(92vh,82vw);transform:translate(-50%,-50%)}
-.whip{right:3vw;top:9%;width:min(80vw,80vh);overflow:visible}
-.whip path{fill:none;stroke-linecap:round}
+.orbits{left:62%;top:44%;height:min(128vh,118vw);transform:translate(-50%,-50%)}
 
 /* Pages: only the one named in the address shows */
 .js .view{display:none}
@@ -74,18 +70,9 @@ a{color:inherit}
 .lead{margin-top:24px;font-size:clamp(18px,1.7vw,22px);max-width:36ch;color:var(--silver)}
 .statement{border-top:1px solid var(--graphite);padding:clamp(28px,4vw,56px) 0 0;font:500 clamp(24px,3.3vw,50px)/1.24 "Archivo Wide",Archivo,Arial,sans-serif;letter-spacing:-.015em;text-wrap:pretty}
 
-/* About: the star over its companies */
+/* About */
 .over{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:center;padding-bottom:clamp(56px,8vw,110px)}
-.chart{display:grid;justify-items:center}
-.top-star{height:min(46vh,34vw);fill:var(--white);filter:drop-shadow(0 0 60px rgb(245 243 238/.28))}
-.chart ul{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin:58px 0 0;padding:0;list-style:none;text-align:center}
-.chart ul::before{content:"";position:absolute;left:50%;top:-40px;height:40px;border-left:1px solid var(--gray)}
-.chart li{position:relative;padding-top:30px;border-top:1px solid var(--gray)}
-.chart li:first-child{border-image:linear-gradient(90deg,transparent 50%,var(--gray) 50%) 1}
-.chart li:last-child{border-image:linear-gradient(90deg,var(--gray) 50%,transparent 50%) 1}
-.chart li::before{content:"";position:absolute;left:50%;top:0;height:26px;border-left:1px solid var(--gray)}
-.chart a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:500;text-decoration:none}
-.chart a:hover{text-decoration:underline;text-underline-offset:6px}
+.top-star{justify-self:center;height:min(52vh,38vw);fill:var(--white);filter:drop-shadow(0 0 60px rgb(245 243 238/.28))}
 
 /* Contact: the number is the page */
 .call{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding-top:clamp(120px,19vh,200px)}
@@ -97,7 +84,6 @@ a{color:inherit}
 /* Terms and privacy */
 .legal h2{margin:44px 0 10px;font-size:24px;letter-spacing:-.01em}
 .legal>p{max-width:68ch}
-.legal .note{margin-top:28px;padding:16px 18px;background:#1b1b1a}
 
 footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px;background:#000;padding:18px var(--gutter);border-top:1px solid #232322;font-size:15px}
 footer p{color:var(--silver)}
@@ -114,12 +100,11 @@ footer nav a:hover{text-decoration:underline;text-underline-offset:6px}
   .mark{left:50%;top:47%;height:min(32vh,62vw)}
   .hero::before{left:50%;top:32%}
   .lens{left:60%;top:35%;height:min(62vh,118vw)}
-  .whip{width:min(104vw,66vh);top:12%}
+  .orbits{left:50%;top:38%;height:min(86vh,170vw)}
   .stack .scene::before{background:linear-gradient(transparent,rgb(0 0 0/.9) 55%)}
   .over{grid-template-columns:minmax(0,1fr)}
   .top-star{height:min(38vh,72vw)}
-  .chart ul{font-size:15px}
-  .stack .text h2{font-size:12.8vw}
+  .stack .text h2{font-size:19vw}
   .bar{gap:10px}
   .bar nav{gap:clamp(12px,3.6vw,18px)}
   .bar a{font-size:14px}
