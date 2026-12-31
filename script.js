@@ -2,35 +2,6 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
 
-/* ---------- Pages: show the one named in the address, such as #about ---------- */
-{
-  document.documentElement.classList.add('js');
-  const views = [...document.querySelectorAll('.view')];
-  const show = first => {
-    const target = $(decodeURIComponent(location.hash.slice(1))) || $('home');
-    const view = target.closest('.view') || $('home');
-    const changed = !view.classList.contains('on');
-    views.forEach(v => v.classList.toggle('on', v === view));
-    document.title = view.dataset.title ? `${view.dataset.title} | FinalStar` : 'FinalStar';
-    if (!changed) return; // same page: the browser scrolls there itself
-    if (target === view) scrollTo({ top: 0, behavior: 'instant' });
-    else target.scrollIntoView({ behavior: 'instant' });
-    if (!first && target === view) {
-      const h = view.querySelector('h1');
-      h.tabIndex = -1;
-      h.focus({ preventScroll: true });
-    }
-  };
-  $('skip').addEventListener('click', e => { // skip the menu on whichever page is showing
-    e.preventDefault();
-    const h = document.querySelector('.view.on h1');
-    h.tabIndex = -1;
-    h.focus();
-  });
-  addEventListener('hashchange', () => show(false));
-  show(true);
-}
-
 // Size a canvas to its box, sharp on high-density screens
 function fit(canvas) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -57,11 +28,11 @@ function whileVisible(el, draw) {
 const clamp = n => Math.max(0, Math.min(1, n));
 
 // 0 as a scene enters the screen, 1 once it fills it
-const progress = id => calm ? 1 :
+const progress = id => calm || !$(id) ? 1 :
   clamp((innerHeight - $(id).getBoundingClientRect().top) / innerHeight * 1.05 - .05);
 
 /* ---------- Opening scene: still stars ---------- */
-{
+if ($('sky')) {
   const canvas = $('sky');
   const stars = Array.from({ length: 420 }, () => [Math.random(), Math.random(), Math.random()]);
   const draw = () => {
@@ -79,7 +50,7 @@ const progress = id => calm ? 1 :
 }
 
 /* ---------- We start: a lens opens on the star ---------- */
-const lens = (() => {
+const lens = $('blades') && (() => {
   const R = 172, N = 9;
   $('ticks').innerHTML = Array.from({ length: 72 }, (_, i) =>
     `<line y1="-217" y2="${i % 6 ? -210 : -201}" transform="rotate(${i * 5})"/>`).join('');
@@ -106,7 +77,7 @@ const lens = (() => {
 })();
 
 /* ---------- We own: brands in orbit around the star ---------- */
-const orbits = (() => {
+const orbits = $('orbits') && (() => {
   const svg = $('orbits'), rings = [[150, 40, 7], [235, 200, 10], [325, 310, 6], [420, 250, 13]];
   svg.innerHTML = '<use href="#star" x="-55" y="-62" width="110" height="121" fill="#F5F3EE"/>'
     + rings.map(([r, , size], i) => `<g><circle r="${r}" fill="none" stroke="#8A8883" stroke-width="1.2"
@@ -120,7 +91,7 @@ const orbits = (() => {
 })();
 
 /* ---------- We run: a landscape of moving lines ---------- */
-{
+if ($('waves')) {
   const canvas = $('waves'), LINES = 30;
   let view = fit(canvas);
   const draw = t => {
@@ -153,12 +124,12 @@ const orbits = (() => {
 }
 
 /* ---------- Move the lens and the orbits with the scroll ---------- */
-{
+if (lens || orbits) {
   let queued = false;
   const update = () => {
     queued = false;
-    lens(progress('start'));
-    orbits(progress('own'));
+    lens?.(progress('start'));
+    orbits?.(progress('own'));
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });
